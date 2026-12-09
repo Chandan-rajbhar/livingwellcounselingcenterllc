@@ -384,7 +384,7 @@ export default function ConsultationForm({ id = 'request', title }) {
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#134e4a]/10">
-                    <span className="text-[#526360]">Client</span>
+                    <span className="text-[#526360]">Name</span>
                     <span className="font-medium text-[#1e2d2b] truncate max-w-[200px]">
                       {form.name}
                     </span>

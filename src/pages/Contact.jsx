@@ -1,6 +1,7 @@
 import React from 'react';
 import ConsultationForm from '../components/ConsultationForm';
 import LazyImage from '../components/LazyImage';
+import { HOME_IMAGES } from '../data/siteInfo';
 
 export default function Contact() {
   return (
@@ -9,13 +10,13 @@ export default function Contact() {
       <section className="relative overflow-hidden bg-gradient-to-br from-[#e7f3f0] via-[#d7ebe6] to-[#c7e2db] pt-3.5 pb-8 px-5 shrink-0">
         <div className="absolute inset-0 pointer-events-none">
           <LazyImage
-            src="/images/consultation-hero.jpg"
-            alt=""
+            src={HOME_IMAGES.mindBodyOffice}
+            alt="Living Well Counseling Center therapy office"
             aspectClass="w-full h-full"
             className="object-cover object-right opacity-90"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-r from-[#eaf4f1]/95 via-[#e3f0ec]/70 to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#eaf4f1] via-[#eaf4f1]/85 to-transparent"
             aria-hidden="true"
           />
         </div>
