@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function toIso(date) {
   const y = date.getFullYear();
@@ -67,24 +67,24 @@ export default function Calendar({ selectedIso, onSelect, minIso }) {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-[#134e4a]/15 bg-white p-3.5 shadow-md">
-      {/* shadcn Calendar Header */}
-      <div className="flex items-center justify-between mb-3 px-1">
+    <div className="w-full rounded-2xl border border-[#134e4a]/12 bg-white p-2.5 shadow-[0_2px_10px_rgba(19,78,74,0.05)]">
+      {/* Calendar Header */}
+      <div className="flex items-center justify-between mb-1.5 px-1">
         <button
           type="button"
           onClick={prevMonth}
-          className="w-7 h-7 rounded-lg border border-[#134e4a]/15 flex items-center justify-center text-[#1e2d2b] hover:bg-[#eef3f0] transition cursor-pointer"
+          className="w-6 h-6 rounded-full flex items-center justify-center text-[#1e2d2b] hover:bg-[#eef3f0] transition cursor-pointer"
           aria-label="Previous month"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        <span className="text-[13.5px] font-semibold text-[#1e2d2b]">{monthLabel}</span>
+        <span className="text-[13px] font-semibold text-[#1e2d2b]">{monthLabel}</span>
 
         <button
           type="button"
           onClick={nextMonth}
-          className="w-7 h-7 rounded-lg border border-[#134e4a]/15 flex items-center justify-center text-[#1e2d2b] hover:bg-[#eef3f0] transition cursor-pointer"
+          className="w-6 h-6 rounded-full flex items-center justify-center text-[#1e2d2b] hover:bg-[#eef3f0] transition cursor-pointer"
           aria-label="Next month"
         >
           <ChevronRight className="w-4 h-4" />
@@ -92,12 +92,12 @@ export default function Calendar({ selectedIso, onSelect, minIso }) {
       </div>
 
       {/* Weekday Headers */}
-      <div className="grid grid-cols-7 mb-1.5">
+      <div className="grid grid-cols-7 mb-1">
         {WEEKDAYS.map((wd, idx) => (
           <div
             key={wd}
-            className={`text-center text-[11px] font-medium py-1 ${
-              idx === 0 || idx === 6 ? 'text-red-500/80' : 'text-[#526360]'
+            className={`text-center text-[10.5px] font-medium py-0.5 ${
+              idx === 0 || idx === 6 ? 'text-[#526360]/60' : 'text-[#526360]'
             }`}
           >
             {wd}
@@ -106,7 +106,7 @@ export default function Calendar({ selectedIso, onSelect, minIso }) {
       </div>
 
       {/* Days Grid */}
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-y-0.5 justify-items-center">
         {days.map((cell) => {
           const isSelected = cell.iso === selectedIso;
           const isToday = cell.iso === todayIso;
@@ -117,17 +117,17 @@ export default function Calendar({ selectedIso, onSelect, minIso }) {
               type="button"
               disabled={cell.disabled}
               onClick={() => onSelect(cell.iso)}
-              className={`h-8 w-full rounded-lg text-[12.5px] font-medium flex items-center justify-center transition ${
+              className={`h-7 w-7 rounded-full text-[12px] font-medium flex items-center justify-center transition ${
                 isSelected
-                  ? 'bg-[#134e4a] text-white font-semibold shadow-xs'
+                  ? 'bg-[#0d6e6e] text-white font-semibold shadow-sm'
                   : cell.isWeekend
-                  ? 'text-red-400/75 bg-red-50/40 cursor-not-allowed line-through'
+                  ? 'text-[#526360]/40 cursor-not-allowed'
                   : cell.disabled
                   ? 'text-[#526360]/35 cursor-not-allowed'
                   : !cell.inMonth
-                  ? 'text-[#526360]/50 hover:bg-[#eef3f0]'
+                  ? 'text-[#526360]/45 hover:bg-[#eef3f0]'
                   : isToday
-                  ? 'bg-[#dcebe3] text-[#134e4a] font-semibold ring-1 ring-[#134e4a]/30 hover:bg-[#cde0d6]'
+                  ? 'bg-[#dcebe3] text-[#0d6e6e] font-semibold ring-1 ring-[#0d6e6e]/30 hover:bg-[#cde0d6]'
                   : 'text-[#1e2d2b] hover:bg-[#eef3f0] cursor-pointer'
               }`}
               title={cell.isWeekend ? 'Closed (Sat & Sun)' : cell.iso}
@@ -138,7 +138,7 @@ export default function Calendar({ selectedIso, onSelect, minIso }) {
         })}
       </div>
 
-      <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-[#134e4a]/10 text-[11px]">
+      <div className="flex items-center justify-between pt-2 mt-1.5 border-t border-[#134e4a]/10 text-[10.5px]">
         <span className="text-[#526360]">Sat & Sun: Closed</span>
         <button
           type="button"
