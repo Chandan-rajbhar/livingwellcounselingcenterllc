@@ -17,29 +17,6 @@ import LazyImage from '../components/LazyImage';
 import ConditionCard from '../components/ConditionCard';
 import { CTACard } from '../components/ContentRenderer';
 
-const WHY_LIVING_WELL = [
-  {
-    num: '01',
-    title: 'Care built around you',
-    desc: 'Each plan is shaped around your history and what you want to change.'
-  },
-  {
-    num: '02',
-    title: 'A calm office near Red Bank',
-    desc: '55 Gilbert St N, Ste 3202, Tinton Falls. We serve Tinton Falls, Red Bank, Eatontown, Middletown, Shrewsbury, and Long Branch.'
-  },
-  {
-    num: '03',
-    title: 'In person or virtual',
-    desc: 'Meet at the office in Tinton Falls, or from home anywhere in New Jersey. Virtual sessions are HIPAA-compliant.'
-  },
-  {
-    num: '04',
-    title: 'Brain and body methods',
-    desc: 'Brainspotting, EMDR, somatic work, DBT, CBT, and Compassion-Focused Therapy.'
-  }
-];
-
 export default function Home() {
   const videoRef = useRef(null);
 
@@ -174,30 +151,30 @@ export default function Home() {
       </section>
 
       {/* E. Specialized Care */}
-      <section className="px-4 py-6">
-        <div className="flex items-end justify-between gap-2 mb-3.5">
+      <section className="px-4 py-5">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-0.5">
               Specialized Care
             </p>
-            <h2 className="font-head text-[22px] leading-snug text-[#1e2d2b]">
+            <h2 className="font-head text-[18px] leading-snug text-[#1e2d2b]">
               A Whole-Person Approach to Healing
             </h2>
           </div>
           <Link
             to="/specialties"
-            className="text-[12.5px] font-semibold text-[#134e4a] no-underline shrink-0"
+            className="text-[12px] font-semibold text-[#134e4a] no-underline shrink-0 self-end pb-0.5"
           >
             View all →
           </Link>
         </div>
 
-        <p className="text-[13.5px] leading-relaxed text-[#526360] mb-3.5">
+        <p className="text-[12.5px] leading-relaxed text-[#526360] mb-3">
           Explore our evidence-based and brain-body modalities:
         </p>
 
         <div className="space-y-2.5">
-          {SPECIALTIES_SUMMARY.map((spec) => (
+          {SPECIALTIES_SUMMARY.slice(0, 3).map((spec) => (
             <Link
               key={spec.slug}
               to={spec.route}
@@ -267,32 +244,6 @@ export default function Home() {
                 </span>
               </div>
             </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* G. Why Living Well? */}
-      <section className="px-4 py-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
-          Why Living Well
-        </p>
-        <h2 className="font-head text-[22px] leading-snug text-[#1e2d2b] mb-3">
-          A calm office in Tinton Falls.
-        </h2>
-        <div className="space-y-2.5">
-          {WHY_LIVING_WELL.map((item) => (
-            <div
-              key={item.num}
-              className="bg-white rounded-2xl p-4 border border-[#134e4a]/10 flex items-start gap-3 shadow-sm"
-            >
-              <span className="text-[12px] font-bold text-[#134e4a] bg-[#dcebe3] px-2 py-1 rounded-md shrink-0">
-                {item.num}
-              </span>
-              <div>
-                <h3 className="font-head text-[16px] text-[#1e2d2b]">{item.title}</h3>
-                <p className="text-[13px] text-[#526360] mt-0.5 leading-relaxed">{item.desc}</p>
-              </div>
-            </div>
           ))}
         </div>
       </section>

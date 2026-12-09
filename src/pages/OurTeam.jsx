@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Minus } from 'lucide-react';
-import { THERAPISTS_SUMMARY, TEAM_COMPARISON, BUSINESS_INFO } from '../data/siteInfo';
+import { THERAPISTS_SUMMARY, TEAM_COMPARISON } from '../data/siteInfo';
 import { teamPage } from '../data/teamData';
 import LazyImage from '../components/LazyImage';
 import FAQAccordion from '../components/FAQAccordion';
@@ -142,26 +142,6 @@ export default function OurTeam() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Getting Started */}
-      <section className="px-4 py-5">
-        <h2 className="font-head text-[20px] text-[#1e2d2b] mb-2.5">Getting started</h2>
-        <div className="bg-white rounded-2xl border border-[#134e4a]/10 p-4 space-y-2 text-[13px] text-[#526360] shadow-sm">
-          <p>
-            1. Call {BUSINESS_INFO.phone} or send a request through the contact form. Please leave
-            health details out of the form.
-          </p>
-          <p>2. Our care coordinator will reach out to help you schedule.</p>
-          <p>
-            3. Meet in person at {BUSINESS_INFO.address.full}, or virtually from anywhere in New
-            Jersey (HIPAA-compliant).
-          </p>
-          <p>
-            4. Hours: {BUSINESS_INFO.hoursShort}. Fees: {BUSINESS_INFO.pricing.initialEvaluation}{' '}
-            (evaluation) and {BUSINESS_INFO.pricing.individualTherapy} (50-min session).
-          </p>
         </div>
       </section>
 

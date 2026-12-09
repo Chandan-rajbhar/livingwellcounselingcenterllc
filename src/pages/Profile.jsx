@@ -180,21 +180,7 @@ export default function Profile({ onLogout }) {
           </form>
         )}
 
-        {/* 2-Column Stats Strip */}
-        <div className="grid grid-cols-2 divide-x divide-[#134e4a]/10 border-t border-[#134e4a]/10 bg-[#f7f6f2]/70 py-3 px-2 text-center">
-          <div className="px-2">
-            <span className="text-sm font-bold text-[#1e2d2b] block">
-              {THERAPISTS_SUMMARY.length} Therapists
-            </span>
-            <span className="text-[11px] text-[#526360] block mt-0.5">Care Team</span>
-          </div>
-          <div className="px-2">
-            <span className="text-sm font-bold text-[#1e2d2b] block truncate">
-              Tinton Falls, NJ
-            </span>
-            <span className="text-[11px] text-[#526360] block mt-0.5">In-Person & Virtual</span>
-          </div>
-        </div>
+        {/* 2-Column Stats Strip removed */}
       </div>
 
       {/* ACCOUNT Menu Card (matching notechsystems.pages.dev) */}

@@ -1,16 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Monitor, UserCheck, Users } from 'lucide-react';
-import { servicesOverview } from '../data/servicesData';
 import { HOME_IMAGES } from '../data/siteInfo';
 import ServiceCard from '../components/ServiceCard';
 import LotusLogo from '../components/LotusLogo';
-import ContentRenderer from '../components/ContentRenderer';
 
 export default function ServicesOverview() {
   return (
     <div className="pb-6">
-      {/* Curved Hero Banner matching Screen 2 */}
+      {/* Curved Hero Banner */}
       <section className="relative overflow-hidden bg-[#134e4a] text-white">
         <img
           src={HOME_IMAGES.mindBodyOffice}
@@ -46,7 +44,7 @@ export default function ServicesOverview() {
         />
       </section>
 
-      {/* Warm sage/cream Take the First Step card matching Screen 2 */}
+      {/* Warm sage/cream Take the First Step card */}
       <section className="px-4 pb-2">
         <div className="rounded-2xl bg-[#efe6da]/75 border border-[#a5734f]/20 p-5 text-center space-y-2.5">
           <div className="flex justify-center">
@@ -65,8 +63,6 @@ export default function ServicesOverview() {
           </div>
         </div>
       </section>
-
-      <ContentRenderer sections={servicesOverview.sections} faqs={servicesOverview.faqs} skipHero />
     </div>
   );
 }
