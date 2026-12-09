@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronLeft, Eye, EyeOff, Lock, Mail, User, Zap } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import LotusLogo from '../components/LotusLogo';
 
 function CornerLeaves({ className = '' }) {
@@ -278,27 +278,10 @@ export default function AuthScreen({ onSuccess }) {
             <span>{mode === 'login' ? 'Login' : 'Create Account'}</span>
             {mode === 'login' && <ArrowRight className="w-4 h-4" />}
           </button>
-
-          {mode === 'login' && (
-            <button
-              type="button"
-              onClick={() =>
-                onSuccess({
-                  name: 'Guest Client',
-                  email: 'guest@livingwellcounselingcenterllc.com',
-                  remember: true
-                })
-              }
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-full border border-[#0b5856]/25 bg-[#eef3f0] text-[#0b5856] text-[13.5px] font-semibold hover:bg-[#dcebe3] active:scale-[0.99] transition"
-            >
-              <Zap className="w-4 h-4" />
-              <span>Quick Login (Instant Access)</span>
-            </button>
-          )}
         </form>
 
         {/* Switch Mode */}
-        <p className="text-center text-[12.5px] text-[#526360] mt-5">
+        <p className="text-center text-[12.5px] text-[#526360] mt-4">
           {mode === 'login' ? (
             <>
               Don’t have an account?{' '}
@@ -323,6 +306,32 @@ export default function AuthScreen({ onSuccess }) {
             </>
           )}
         </p>
+
+        {/* Quick Fill Demo Credentials (Customer role) */}
+        {mode === 'login' && (
+          <div className="mt-4 pt-3.5 border-t border-[#0b5856]/10 text-center space-y-2">
+            <p className="text-[11px] font-medium text-[#526360]">
+              Quick Fill Demo Credentials
+            </p>
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setForm((prev) => ({
+                    ...prev,
+                    email: 'livingwell@gmail.com',
+                    password: 'Livingwell@123'
+                  }));
+                  setError('');
+                  setInfo('Customer demo credentials filled. Tap Login to continue.');
+                }}
+                className="px-5 py-1.5 rounded-full bg-[#0b5856] text-white text-[12px] font-semibold hover:bg-[#084543] active:scale-95 transition shadow-xs cursor-pointer"
+              >
+                Customer
+              </button>
+            </div>
+          </div>
+        )}
       </motion.div>
 
       {/* Bottom Corner Leaves + Layered Teal Waves */}
