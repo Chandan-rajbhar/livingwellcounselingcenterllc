@@ -60,7 +60,6 @@ export default function Profile({ onLogout }) {
   const [draftName, setDraftName] = useState(userName);
   const [draftEmail, setDraftEmail] = useState(userEmail);
   const [savedMsg, setSavedMsg] = useState('');
-  const [showBookings, setShowBookings] = useState(bookings.length > 0);
   const [showDirectory, setShowDirectory] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState('Who We Are');
 
@@ -199,9 +198,8 @@ export default function Profile({ onLogout }) {
         <div className="rounded-3xl bg-white border border-[#134e4a]/12 divide-y divide-[#134e4a]/10 overflow-hidden shadow-xs">
           <button
             type="button"
-            onClick={() => setShowBookings((prev) => !prev)}
+            onClick={() => navigate('/my-bookings')}
             className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
-            aria-expanded={showBookings}
           >
             <span className="flex items-center gap-3.5 min-w-0">
               <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
@@ -218,11 +216,7 @@ export default function Profile({ onLogout }) {
                 </span>
               </span>
             </span>
-            <ChevronDown
-              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${
-                showBookings ? 'rotate-180' : ''
-              }`}
-            />
+            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
           </button>
 
           <button
@@ -361,63 +355,6 @@ export default function Profile({ onLogout }) {
           </button>
         </div>
       </div>
-
-      {/* My Booked Consultations List */}
-      {showBookings && (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#134e4a]">
-              MY BOOKED CONSULTATIONS
-            </span>
-            <Link
-              to="/contact#request"
-              className="text-[11.5px] font-semibold text-[#134e4a] no-underline hover:underline"
-            >
-              + Book New
-            </Link>
-          </div>
-
-          {bookings.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#134e4a]/12 p-4 text-center space-y-2 shadow-xs">
-              <p className="text-xs text-[#526360]">
-                You haven’t booked a consultation yet.
-              </p>
-              <Link
-                to="/contact#request"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-[#134e4a] text-white text-xs font-semibold no-underline hover:bg-[#0f3f3c] transition"
-              >
-                Book a Consultation
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {bookings.map((b) => (
-                <div
-                  key={b.id}
-                  className="rounded-2xl bg-white border border-[#134e4a]/12 p-3.5 shadow-xs space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-head text-[14.5px] font-semibold text-[#1e2d2b]">
-                      {b.date} · {b.time}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#dcebe3] text-[#134e4a] text-[10.5px] font-semibold">
-                      {b.status || 'Requested'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#526360]">
-                    {b.name} · {b.email}
-                  </p>
-                  {b.message && (
-                    <p className="text-[11.5px] text-[#526360] bg-[#f7f6f2] rounded-lg px-2.5 py-1.5">
-                      {b.message}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Expandable Full Page Directory */}
       {showDirectory && (

@@ -1,13 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   Calendar as CalendarIcon,
-  CheckCircle2,
   ChevronDown,
-  Clock,
-  Loader2
+  Clock
 } from 'lucide-react';
-import { BUSINESS_INFO } from '../data/siteInfo';
 import Calendar from './ui/Calendar';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -46,17 +44,8 @@ function getUpcomingDays(count = 7) {
   return days;
 }
 
-function saveBookingToStorage(booking) {
-  try {
-    const existing = JSON.parse(localStorage.getItem('lw_booked_consultations') || '[]');
-    const updated = [booking, ...existing];
-    localStorage.setItem('lw_booked_consultations', JSON.stringify(updated));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export default function ConsultationForm({ id = 'request', title = 'Book a Consultation' }) {
+  const navigate = useNavigate();
   const upcomingDays = useMemo(() => getUpcomingDays(7), []);
   const firstOpenDay = upcomingDays.find((d) => !d.isClosed)?.iso || '';
 
@@ -71,7 +60,6 @@ export default function ConsultationForm({ id = 'request', title = 'Book a Consu
   const [selectedDate, setSelectedDate] = useState(firstOpenDay);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState('10:30 AM');
-  const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '' });
   const inFlightRef = useRef(false);
 
@@ -111,9 +99,9 @@ export default function ConsultationForm({ id = 'request', title = 'Book a Consu
     return '';
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (inFlightRef.current || submitting) return;
+    if (inFlightRef.current) return;
 
     const validationError = validate();
     if (validationError) {
@@ -122,7 +110,6 @@ export default function ConsultationForm({ id = 'request', title = 'Book a Consu
     }
 
     inFlightRef.current = true;
-    setSubmitting(true);
     setStatus({ type: '', text: '' });
 
     const formattedDate =
@@ -134,73 +121,24 @@ export default function ConsultationForm({ id = 'request', title = 'Book a Consu
         year: 'numeric'
       });
 
+    const bookingDraft = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      how_did_you_hear: form.how_did_you_hear.trim(),
+      message: form.message.trim(),
+      date: formattedDate,
+      time: selectedTime
+    };
+
     try {
-      const payload = {
-        access_key: BUSINESS_INFO.formAccessKey,
-        subject: BUSINESS_INFO.formSubject,
-        botcheck: form.botcheck,
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        preferred_contact_time: `${formattedDate} at ${selectedTime}`,
-        how_did_you_hear: form.how_did_you_hear.trim(),
-        message: form.message.trim()
-      };
-
-      const res = await fetch(BUSINESS_INFO.formEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success !== false) {
-        saveBookingToStorage({
-          id: Date.now(),
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          date: formattedDate,
-          time: selectedTime,
-          message: form.message.trim(),
-          status: 'Requested',
-          createdAt: new Date().toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-          })
-        });
-
-        setForm({
-          name: '',
-          email: '',
-          phone: '',
-          how_did_you_hear: '',
-          message: '',
-          botcheck: ''
-        });
-        setStatus({
-          type: 'ok',
-          text: `Booked for ${formattedDate} at ${selectedTime}. Our care coordinator will confirm shortly, and you can view it in your Profile.`
-        });
-      } else {
-        setStatus({
-          type: 'error',
-          text: `Your request could not be sent. Please call ${BUSINESS_INFO.phone} or email us instead.`
-        });
-      }
+      sessionStorage.setItem('lw_pending_booking', JSON.stringify(bookingDraft));
     } catch {
-      setStatus({
-        type: 'error',
-        text: `Your request could not be sent. Please call ${BUSINESS_INFO.phone} or email us instead.`
-      });
-    } finally {
-      inFlightRef.current = false;
-      setSubmitting(false);
+      // ignore
     }
+
+    inFlightRef.current = false;
+    navigate('/payment', { state: { bookingDraft } });
   };
 
   return (
@@ -397,29 +335,18 @@ export default function ConsultationForm({ id = 'request', title = 'Book a Consu
 
         <button
           type="submit"
-          disabled={submitting}
-          aria-busy={submitting}
-          className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#134e4a] text-white text-[14px] font-medium hover:bg-[#0f3f3c] active:scale-[0.99] disabled:opacity-60 transition shadow-sm"
+          className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#134e4a] text-white text-[14px] font-medium hover:bg-[#0f3f3c] active:scale-[0.99] transition shadow-sm cursor-pointer"
         >
-          {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          <span>{submitting ? 'Booking Consultation...' : 'Book a Consultation'}</span>
+          <span>Continue to Payment ($50.00)</span>
         </button>
 
         {status.text && (
           <div
             role="status"
             aria-live="polite"
-            className={`flex items-start gap-2 rounded-xl p-3 text-[12.5px] ${
-              status.type === 'ok'
-                ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                : 'bg-red-50 text-red-900 border border-red-200'
-            }`}
+            className="flex items-start gap-2 rounded-xl p-3 text-[12.5px] bg-red-50 text-red-900 border border-red-200"
           >
-            {status.type === 'ok' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
-            )}
+            <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
             <span>{status.text}</span>
           </div>
         )}

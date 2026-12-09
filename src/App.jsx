@@ -24,6 +24,8 @@ import GoodFaithEstimate from './pages/GoodFaithEstimate';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
+import Payment from './pages/Payment';
+import MyBookings from './pages/MyBookings';
 
 function AppShell() {
   const location = useLocation();
@@ -99,6 +101,8 @@ function AppShell() {
               <Route path="/articles/:slug" element={<ArticleDetails />} />
 
               <Route path="/contact" element={<Contact />} />
+              <Route path="/payment" element={<Payment />} />
+              <Route path="/my-bookings" element={<MyBookings />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/profile" element={<Profile onLogout={handleLogout} />} />
               <Route path="/good-faith-estimate" element={<GoodFaithEstimate />} />
