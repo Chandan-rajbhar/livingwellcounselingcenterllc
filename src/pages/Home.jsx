@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronRight,
   Clock,
   Mail,
   MapPin,
@@ -17,12 +18,9 @@ import {
   THERAPISTS_SUMMARY,
   WHAT_BRINGS_YOU_HERE
 } from '../data/siteInfo';
-import { homePage } from '../data/homeData';
 import LazyImage from '../components/LazyImage';
 import ConditionCard from '../components/ConditionCard';
-import FAQAccordion from '../components/FAQAccordion';
 import { CTACard } from '../components/ContentRenderer';
-import Footer from '../components/Footer';
 
 const WHY_LIVING_WELL = [
   {
@@ -48,7 +46,6 @@ const WHY_LIVING_WELL = [
 ];
 
 export default function Home() {
-  const homeFaqs = homePage.faqs || [];
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -59,7 +56,7 @@ export default function Home() {
       vid.pause();
       return;
     }
-    vid.play().catch(() => {});
+    vid.play().catch(() => { });
   }, []);
 
   return (
@@ -210,24 +207,48 @@ export default function Home() {
 
       {/* E. Specialized Care */}
       <section className="px-4 py-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
-          Specialized Care
-        </p>
-        <h2 className="font-head text-[22px] leading-snug text-[#1e2d2b] mb-2">
-          A Whole-Person Approach to Healing
-        </h2>
+        <div className="flex items-end justify-between gap-2 mb-3.5">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
+              Specialized Care
+            </p>
+            <h2 className="font-head text-[22px] leading-snug text-[#1e2d2b]">
+              A Whole-Person Approach to Healing
+            </h2>
+          </div>
+          <Link
+            to="/specialties"
+            className="text-[12.5px] font-semibold text-[#134e4a] no-underline shrink-0"
+          >
+            View all →
+          </Link>
+        </div>
+
         <p className="text-[13.5px] leading-relaxed text-[#526360] mb-3.5">
           Explore our evidence-based and brain-body modalities:
         </p>
-        <div className="flex flex-wrap gap-2">
+
+        <div className="space-y-2.5">
           {SPECIALTIES_SUMMARY.map((spec) => (
             <Link
               key={spec.slug}
               to={spec.route}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#134e4a]/20 text-[13px] font-medium text-[#1e2d2b] no-underline hover:border-[#134e4a] hover:bg-[#dcebe3]/40 transition"
+              className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#134e4a]/10 shadow-xs no-underline hover:border-[#134e4a]/35 active:scale-[0.99] transition"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#134e4a]" />
-              <span>{spec.title}</span>
+              <div className="w-9 h-9 rounded-xl bg-[#eef3f0] text-[#134e4a] flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-head text-[15px] font-semibold text-[#1e2d2b] leading-snug">
+                  {spec.title}
+                </h3>
+                {spec.shortDesc && (
+                  <p className="text-[12px] text-[#526360] mt-0.5 line-clamp-1">
+                    {spec.shortDesc}
+                  </p>
+                )}
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#134e4a]/70 shrink-0" />
             </Link>
           ))}
         </div>
@@ -332,41 +353,48 @@ export default function Home() {
       </section>
 
       {/* I. Client Reviews */}
-      <section className="px-4 py-6 bg-[#eef3f0] mt-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
-          Client Reviews
-        </p>
-        <h2 className="font-head text-[22px] leading-snug text-[#1e2d2b] mb-3.5">
-          What clients say.
-        </h2>
-        <div className="space-y-3">
-          {CLIENT_REVIEWS.map((rev) => (
-            <article
-              key={rev.reviewer}
-              className="bg-white rounded-2xl p-4 border border-[#134e4a]/10 shadow-sm space-y-2"
-            >
-              <div className="flex items-center gap-0.5 text-[#a5734f]" aria-label="5 out of 5 stars">
-                {Array.from({ length: rev.rating }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-[#a5734f]" />
-                ))}
-              </div>
-              <p className="text-[13.5px] leading-relaxed text-[#1e2d2b]">{rev.quote}</p>
-              <p className="text-[12px] font-semibold text-[#526360]">
-                {rev.reviewer} · {rev.source}
-              </p>
-            </article>
-          ))}
-        </div>
-        <div className="mt-3.5">
+      <section className="px-4 py-5 bg-[#eef3f0] mt-4">
+        <div className="flex items-end justify-between gap-2 mb-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-0.5">
+              Client Reviews
+            </p>
+            <h2 className="font-head text-[21px] leading-snug text-[#1e2d2b]">
+              What clients say.
+            </h2>
+          </div>
           <a
             href="https://www.google.com/maps/search/?api=1&query=Living+Well+Counseling+Center+Tinton+Falls+NJ"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#134e4a] no-underline hover:underline"
+            className="text-[12px] font-semibold text-[#134e4a] no-underline hover:underline shrink-0"
           >
-            <span>Read More Reviews</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            Read More →
           </a>
+        </div>
+
+        <div className="space-y-2.5">
+          {CLIENT_REVIEWS.slice(0, 2).map((rev) => (
+            <article
+              key={rev.reviewer}
+              className="bg-white rounded-xl p-3 border border-[#134e4a]/10 shadow-xs space-y-1.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[12px] font-semibold text-[#1e2d2b]">
+                  {rev.reviewer}{' '}
+                  <span className="font-normal text-[#526360]">· {rev.source}</span>
+                </p>
+                <div className="flex items-center gap-0.5 text-[#a5734f]" aria-label="5 out of 5 stars">
+                  {Array.from({ length: rev.rating }).map((_, i) => (
+                    <Star key={i} className="w-3 h-3 fill-[#a5734f]" />
+                  ))}
+                </div>
+              </div>
+              <p className="text-[12.5px] leading-relaxed text-[#526360] line-clamp-3">
+                {rev.quote}
+              </p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -423,20 +451,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* K. FAQ Section */}
-      <div className="bg-[#eef3f0]">
-        <FAQAccordion
-          title="Frequently Asked Questions"
-          items={homeFaqs}
-          showStillHaveQuestions
-        />
-      </div>
-
       {/* L. Final CTA */}
       <CTACard />
-
-      {/* Footer Card (Home only) */}
-      <Footer />
     </div>
   );
 }

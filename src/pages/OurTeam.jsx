@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { THERAPISTS_SUMMARY, BUSINESS_INFO } from '../data/siteInfo';
-import { comparisonTable, teamPage } from '../data/teamData';
+import { ArrowRight, Check, Minus } from 'lucide-react';
+import { THERAPISTS_SUMMARY, TEAM_COMPARISON, BUSINESS_INFO } from '../data/siteInfo';
+import { teamPage } from '../data/teamData';
 import LazyImage from '../components/LazyImage';
 import FAQAccordion from '../components/FAQAccordion';
 
 export default function OurTeam() {
+  const [activeGroup, setActiveGroup] = useState(TEAM_COMPARISON.groups[0].title);
+  const currentGroup =
+    TEAM_COMPARISON.groups.find((g) => g.title === activeGroup) || TEAM_COMPARISON.groups[0];
+
   return (
     <div className="pb-6">
-      {/* Centered Header matching Screen 3 */}
+      {/* Centered Header */}
       <section className="px-5 pt-6 pb-4 text-center">
         <h1 className="font-head text-[26px] leading-tight text-[#1e2d2b]">
           Meet Our Therapists
@@ -19,7 +23,7 @@ export default function OurTeam() {
         </p>
       </section>
 
-      {/* 2x2 Therapist Grid matching Screen 3 */}
+      {/* 2x2 Therapist Grid */}
       <section className="px-4 pb-4">
         <div className="grid grid-cols-2 gap-3">
           {THERAPISTS_SUMMARY.map((t) => (
@@ -63,30 +67,83 @@ export default function OurTeam() {
         </div>
       </section>
 
-      {/* Comparison Section (preserving all existing functionality & info) */}
-      {comparisonTable?.rows?.length > 0 && (
-        <section className="px-4 py-6 bg-[#eef3f0] mt-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
-            Compare Therapists
-          </p>
-          <h2 className="font-head text-[21px] text-[#1e2d2b] mb-3">Who works on what</h2>
-          <div className="space-y-2.5">
-            {comparisonTable.rows.map((row, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-[#134e4a]/10 p-3.5 space-y-1 shadow-sm"
+      {/* Compare Therapists — Exact Website Matrix */}
+      <section className="px-4 py-6 bg-[#eef3f0] mt-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
+          Compare Therapists
+        </p>
+        <h2 className="font-head text-[22px] text-[#1e2d2b] mb-3">Who works on what</h2>
+
+        {/* Category Filter Tabs */}
+        <div className="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+          {TEAM_COMPARISON.groups.map((group) => {
+            const active = group.title === activeGroup;
+            return (
+              <button
+                key={group.title}
+                type="button"
+                onClick={() => setActiveGroup(group.title)}
+                className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 transition ${
+                  active
+                    ? 'bg-[#134e4a] text-white shadow-xs'
+                    : 'bg-white text-[#1e2d2b] border border-[#134e4a]/15 hover:bg-[#dcebe3]/40'
+                }`}
               >
-                {comparisonTable.headers.map((header, hIdx) => (
-                  <div key={hIdx} className="text-[12.5px]">
-                    <span className="font-semibold text-[#134e4a]">{header}: </span>
-                    <span className="text-[#1e2d2b]">{row[hIdx] || '—'}</span>
+                {group.title}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Comparison Table Card */}
+        <div className="bg-white rounded-2xl border border-[#134e4a]/12 overflow-hidden shadow-sm">
+          {/* Header Row */}
+          <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] items-center bg-[#f7f6f2] border-b border-[#134e4a]/10 px-3 py-2.5 text-[11px] font-bold text-[#134e4a]">
+            <span>{currentGroup.title}</span>
+            {TEAM_COMPARISON.therapists.map((t) => (
+              <Link
+                key={t.route}
+                to={t.route}
+                className="text-center text-[#134e4a] no-underline hover:underline leading-tight px-0.5"
+                title={t.full}
+              >
+                {t.short}
+              </Link>
+            ))}
+          </div>
+
+          {/* Matrix Rows */}
+          <div className="divide-y divide-[#134e4a]/8">
+            {currentGroup.rows.map((row) => (
+              <div
+                key={row.label}
+                className="grid grid-cols-[1.4fr_repeat(4,1fr)] items-center px-3 py-2.5 text-[12px]"
+              >
+                <span className="font-medium text-[#1e2d2b] pr-1 leading-snug">{row.label}</span>
+                {row.values.map((hasIt, idx) => (
+                  <div key={idx} className="flex justify-center">
+                    {hasIt ? (
+                      <span
+                        className="w-6 h-6 rounded-full bg-[#dcebe3] text-[#134e4a] flex items-center justify-center"
+                        aria-label="Yes"
+                      >
+                        <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                      </span>
+                    ) : (
+                      <span
+                        className="w-6 h-6 flex items-center justify-center text-[#526360]/40"
+                        aria-label="Not listed"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
             ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* Getting Started */}
       <section className="px-4 py-5">

@@ -325,3 +325,46 @@ export const NAV_GROUPS = [
     ]
   }
 ];
+
+export const TEAM_COMPARISON = {
+  therapists: [
+    { short: 'Lindsey C.', full: 'Lindsey Capelli', route: '/meet-lindsey' },
+    { short: 'Lindsay T.', full: 'Lindsay Thompson Neill', route: '/team/lindsay-thompson-neill' },
+    { short: 'Marina F.', full: 'Marina Fried', route: '/team/marina-fried' },
+    { short: 'Carly F.', full: 'Carly Frascino', route: '/team/carly-frascino' }
+  ],
+  groups: [
+    {
+      title: 'Who they see',
+      rows: [
+        { label: 'Children', values: [false, true, false, true] },
+        { label: 'Teens', values: [true, true, false, true] },
+        { label: 'Adults', values: [true, true, true, true] },
+        { label: 'Couples', values: [false, false, true, false] }
+      ]
+    },
+    {
+      title: 'Areas of focus',
+      rows: [
+        { label: 'Anxiety', values: [true, true, true, true] },
+        { label: 'Trauma', values: [true, true, true, true] },
+        { label: 'Mood', values: [true, true, true, true] },
+        { label: 'Personality disorders', values: [true, true, false, true] },
+        { label: 'Life transitions', values: [true, true, true, true] },
+        { label: 'Emotion regulation', values: [true, true, false, true] },
+        { label: 'Addictions', values: [false, false, false, true] },
+        { label: 'Therapy for therapists', values: [true, false, false, false] },
+        { label: 'Supervision', values: [false, false, true, false] }
+      ]
+    },
+    {
+      title: 'Availability',
+      rows: [
+        { label: 'Daytime', values: [true, true, true, false] },
+        { label: 'Afternoon', values: [true, true, true, false] },
+        { label: 'Late afternoon', values: [true, true, false, true] },
+        { label: 'Evening', values: [true, true, false, true] }
+      ]
+    }
+  ]
+};
