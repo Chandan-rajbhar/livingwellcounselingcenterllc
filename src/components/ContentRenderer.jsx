@@ -57,7 +57,7 @@ export function CTACard({
               className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-white text-[#1e2d2b] border border-[#134e4a]/20 text-[13.5px] font-medium no-underline hover:bg-[#f7f6f2] transition shadow-sm"
             >
               <Calendar className="w-4 h-4 text-[#134e4a]" />
-              <span>Schedule a Consultation</span>
+              <span>Book a Consultation</span>
             </Link>
             <a
               href={BUSINESS_INFO.phoneHref}

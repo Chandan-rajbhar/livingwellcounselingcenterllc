@@ -120,7 +120,7 @@ export default function SideMenu({ open, onClose }) {
             to="/contact#request"
             className="block w-full text-center py-2.5 px-4 rounded-full bg-[#134e4a] text-white text-[13.5px] font-medium no-underline hover:bg-[#0f3f3c] transition"
           >
-            Request a Consultation →
+            Book a Consultation →
           </Link>
           <div className="flex items-center justify-between gap-2 text-[12px] text-[#526360] pt-1">
             <a

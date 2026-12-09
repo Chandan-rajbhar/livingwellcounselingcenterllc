@@ -61,7 +61,7 @@ export default function OurTeam() {
             to="/contact#request"
             className="flex items-center justify-center gap-2 w-full py-3 px-5 rounded-full bg-[#134e4a] text-white text-[14px] font-medium no-underline hover:bg-[#0f3f3c] transition shadow-sm"
           >
-            <span>Request Consultation</span>
+            <span>Book a Consultation</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

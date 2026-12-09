@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Home, Flower2, Users, FileText, Phone } from 'lucide-react';
+import { Home, Flower2, Calendar, FileText, Users } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/', icon: Home, match: (p) => p === '/' },
@@ -12,10 +12,10 @@ const NAV_ITEMS = [
     match: (p) => p.startsWith('/services') || p === '/consultation-for-clinicians'
   },
   {
-    label: 'Our Team',
-    to: '/team',
-    icon: Users,
-    match: (p) => p.startsWith('/team') || p === '/meet-lindsey' || p === '/who-we-are'
+    label: 'Book',
+    to: '/contact',
+    icon: Calendar,
+    match: (p) => p === '/contact'
   },
   {
     label: 'Articles',
@@ -24,10 +24,10 @@ const NAV_ITEMS = [
     match: (p) => p.startsWith('/articles')
   },
   {
-    label: 'Contact',
-    to: '/contact',
-    icon: Phone,
-    match: (p) => p === '/contact'
+    label: 'Our Team',
+    to: '/team',
+    icon: Users,
+    match: (p) => p.startsWith('/team') || p === '/meet-lindsey' || p === '/who-we-are'
   }
 ];
 

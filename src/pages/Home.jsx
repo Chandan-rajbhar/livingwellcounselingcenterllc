@@ -71,10 +71,10 @@ export default function Home() {
 
           <div className="grid grid-cols-2 gap-2.5 pt-2">
             <Link
-              to="/team"
+              to="/contact#request"
               className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#134e4a] border border-white/25 text-white text-[12.5px] font-medium no-underline hover:bg-[#0f3f3c] transition shadow-md whitespace-nowrap"
             >
-              <span>Find Your Therapist</span>
+              <span>Book Consultation</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
             <a

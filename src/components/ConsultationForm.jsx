@@ -1,23 +1,85 @@
-import React, { useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, ShieldAlert } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Loader2
+} from 'lucide-react';
 import { BUSINESS_INFO } from '../data/siteInfo';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+\d().\-\s]{7,25}$/;
 
-export default function ConsultationForm({ id = 'request', title = 'Send Us a Message' }) {
+const TIME_SLOTS = [
+  '9:00 AM',
+  '10:30 AM',
+  '12:00 PM',
+  '2:00 PM',
+  '3:30 PM',
+  '5:00 PM',
+  '6:00 PM'
+];
+
+function getUpcomingDays(count = 7) {
+  const days = [];
+  const base = new Date();
+  for (let i = 0; i < count; i++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + i);
+    const dayOfWeek = d.getDay(); // 0 = Sun, 6 = Sat
+    const isClosed = dayOfWeek === 0 || dayOfWeek === 6;
+    const iso = d.toISOString().split('T')[0];
+    const weekday = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const dayNum = d.getDate();
+    const month = d.toLocaleDateString('en-US', { month: 'short' });
+    const fullLabel = d.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+    days.push({ iso, weekday, dayNum, month, fullLabel, isClosed });
+  }
+  return days;
+}
+
+function saveBookingToStorage(booking) {
+  try {
+    const existing = JSON.parse(localStorage.getItem('lw_booked_consultations') || '[]');
+    const updated = [booking, ...existing];
+    localStorage.setItem('lw_booked_consultations', JSON.stringify(updated));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export default function ConsultationForm({ id = 'request', title = 'Book a Consultation' }) {
+  const upcomingDays = useMemo(() => getUpcomingDays(7), []);
+  const firstOpenDay = upcomingDays.find((d) => !d.isClosed)?.iso || '';
+
   const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
-    preferred_contact_time: '',
     how_did_you_hear: '',
     message: '',
     botcheck: ''
   });
+  const [selectedDate, setSelectedDate] = useState(firstOpenDay);
+  const [selectedTime, setSelectedTime] = useState('10:30 AM');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '' });
   const inFlightRef = useRef(false);
+
+  const selectedDayObj = upcomingDays.find((d) => d.iso === selectedDate);
+  const isSelectedDateClosed = useMemo(() => {
+    if (!selectedDate) return false;
+    const [y, m, day] = selectedDate.split('-').map(Number);
+    const dt = new Date(y, m - 1, day);
+    const dow = dt.getDay();
+    return dow === 0 || dow === 6;
+  }, [selectedDate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -33,6 +95,15 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
     }
     if (form.phone.trim() && !PHONE_RE.test(form.phone.trim())) {
       return 'Please enter a valid phone number or leave it blank.';
+    }
+    if (!selectedDate) {
+      return 'Please select a consultation date.';
+    }
+    if (isSelectedDateClosed) {
+      return 'Our office is closed on Saturdays and Sundays. Please select a weekday (Mon–Fri).';
+    }
+    if (!selectedTime) {
+      return 'Please select a preferred time slot.';
     }
     return '';
   };
@@ -51,6 +122,15 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
     setSubmitting(true);
     setStatus({ type: '', text: '' });
 
+    const formattedDate =
+      selectedDayObj?.fullLabel ||
+      new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
     try {
       const payload = {
         access_key: BUSINESS_INFO.formAccessKey,
@@ -59,7 +139,7 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
-        preferred_contact_time: form.preferred_contact_time.trim(),
+        preferred_contact_time: `${formattedDate} at ${selectedTime}`,
         how_did_you_hear: form.how_did_you_hear.trim(),
         message: form.message.trim()
       };
@@ -75,29 +155,44 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
 
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success !== false) {
+        saveBookingToStorage({
+          id: Date.now(),
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          date: formattedDate,
+          time: selectedTime,
+          message: form.message.trim(),
+          status: 'Requested',
+          createdAt: new Date().toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          })
+        });
+
         setForm({
           name: '',
           email: '',
           phone: '',
-          preferred_contact_time: '',
           how_did_you_hear: '',
           message: '',
           botcheck: ''
         });
         setStatus({
           type: 'ok',
-          text: 'Thank you. Your message was sent, and our care coordinator will reach out.'
+          text: `Booked for ${formattedDate} at ${selectedTime}. Our care coordinator will confirm shortly, and you can view it in your Profile.`
         });
       } else {
         setStatus({
           type: 'error',
-          text: `Your message could not be sent. Please call ${BUSINESS_INFO.phone} or email us instead.`
+          text: `Your request could not be sent. Please call ${BUSINESS_INFO.phone} or email us instead.`
         });
       }
     } catch {
       setStatus({
         type: 'error',
-        text: `Your message could not be sent. Please call ${BUSINESS_INFO.phone} or email us instead.`
+        text: `Your request could not be sent. Please call ${BUSINESS_INFO.phone} or email us instead.`
       });
     } finally {
       inFlightRef.current = false;
@@ -106,14 +201,15 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
   };
 
   return (
-    <section id={id} className="bg-white rounded-2xl border border-[#134e4a]/10 p-4 shadow-sm">
-      <h2 className="font-head text-[20px] font-semibold text-[#1e2d2b] mb-1">{title}</h2>
-      <p className="text-[12.5px] text-[#526360] leading-snug mb-3.5">
-        Fill out the form and our care coordinator will reach out within one business day for a
-        brief 15-minute consultation.
-      </p>
+    <section id={id} className="bg-white rounded-2xl border border-[#134e4a]/12 p-4 shadow-sm">
+      <div className="mb-3.5">
+        <h2 className="font-head text-[19px] font-semibold text-[#1e2d2b]">{title}</h2>
+        <p className="text-[12.5px] text-[#526360] leading-snug mt-0.5">
+          Fill in your details and choose a date & time for your 15-minute consultation.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-3">
         {/* Honeypot spam protection */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="cf-botcheck">Leave this field empty</label>
@@ -139,7 +235,7 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
           onChange={handleChange}
           placeholder="Name *"
           aria-label="Name"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[14px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[13.5px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
         />
 
         <input
@@ -153,7 +249,7 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
           onChange={handleChange}
           placeholder="Email *"
           aria-label="Email"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[14px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[13.5px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
         />
 
         <input
@@ -166,19 +262,7 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
           onChange={handleChange}
           placeholder="Phone (optional)"
           aria-label="Phone (optional)"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[14px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
-        />
-
-        <input
-          id="cf-time"
-          name="preferred_contact_time"
-          type="text"
-          maxLength={120}
-          value={form.preferred_contact_time}
-          onChange={handleChange}
-          placeholder="Preferred contact time (optional)"
-          aria-label="Preferred contact time (optional)"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[14px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[13.5px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
         />
 
         <input
@@ -190,29 +274,97 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
           onChange={handleChange}
           placeholder="How did you hear about us (optional)"
           aria-label="How did you hear about us (optional)"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[14px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[13.5px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15"
         />
 
         <textarea
           id="cf-message"
           name="message"
-          rows={3}
+          rows={2}
           maxLength={1000}
           value={form.message}
           onChange={handleChange}
           placeholder="Anything you'd like us to know (optional)"
           aria-label="Anything you'd like us to know (optional)"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[14px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15 resize-y"
+          className="w-full px-3.5 py-2 rounded-xl border border-[#134e4a]/15 bg-[#f7f6f2]/70 text-[13.5px] text-[#1e2d2b] placeholder:text-[#526360]/70 focus:outline-none focus:border-[#134e4a] focus:ring-2 focus:ring-[#134e4a]/15 resize-y"
         />
 
-        <div className="rounded-xl bg-[#eef3f0] border border-[#134e4a]/12 p-3 space-y-1 text-[11.5px] text-[#1e2d2b]">
-          <p className="flex items-start gap-2 font-medium">
-            <ShieldAlert className="w-4 h-4 text-[#a5734f] shrink-0 mt-0.5" />
-            <span>Please do not include medical or health details in this form.</span>
-          </p>
-          <p className="text-[#526360] pl-6">
-            Please do not use the contact form for urgent needs. If this is an emergency, call 911.
-          </p>
+        {/* Date Selection */}
+        <div className="space-y-2 pt-1">
+          <div className="flex items-center justify-between">
+            <label className="text-[12.5px] font-semibold text-[#1e2d2b] flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#134e4a]" />
+              <span>Select Date *</span>
+            </label>
+            <input
+              type="date"
+              value={selectedDate}
+              min={upcomingDays[0].iso}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              aria-label="Custom consultation date"
+              className="text-[11.5px] text-[#134e4a] font-medium border border-[#134e4a]/20 rounded-lg px-2 py-1 bg-[#f7f6f2]"
+            />
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {upcomingDays.map((d) => {
+              const active = d.iso === selectedDate;
+              return (
+                <button
+                  key={d.iso}
+                  type="button"
+                  disabled={d.isClosed}
+                  onClick={() => setSelectedDate(d.iso)}
+                  className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border text-center transition ${
+                    d.isClosed
+                      ? 'bg-red-50/70 border-red-100 text-red-400 cursor-not-allowed'
+                      : active
+                      ? 'bg-[#134e4a] border-[#134e4a] text-white shadow-xs'
+                      : 'bg-[#f7f6f2] border-[#134e4a]/15 text-[#1e2d2b] hover:border-[#134e4a]/40'
+                  }`}
+                >
+                  <span className="text-[9.5px] font-medium uppercase">{d.weekday}</span>
+                  <span className="text-[13px] font-bold leading-tight mt-0.5">{d.dayNum}</span>
+                  <span className="text-[9px] leading-none mt-0.5">
+                    {d.isClosed ? 'Off' : d.month}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {isSelectedDateClosed && (
+            <p className="text-[11.5px] text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
+              We are closed on Saturdays and Sundays. Please choose a weekday (Mon–Fri).
+            </p>
+          )}
+        </div>
+
+        {/* Time Slot Selection */}
+        <div className="space-y-1.5">
+          <label className="text-[12.5px] font-semibold text-[#1e2d2b] flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#134e4a]" />
+            <span>Select Time Slot *</span>
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {TIME_SLOTS.map((slot) => {
+              const active = slot === selectedTime;
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => setSelectedTime(slot)}
+                  className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition ${
+                    active
+                      ? 'bg-[#134e4a] border-[#134e4a] text-white shadow-xs'
+                      : 'bg-[#f7f6f2] border-[#134e4a]/15 text-[#1e2d2b] hover:border-[#134e4a]/40'
+                  }`}
+                >
+                  {slot}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <button
@@ -222,14 +374,14 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
           className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#134e4a] text-white text-[14px] font-medium hover:bg-[#0f3f3c] active:scale-[0.99] disabled:opacity-60 transition shadow-sm"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          <span>{submitting ? 'Submitting...' : 'Request a Consultation'}</span>
+          <span>{submitting ? 'Booking Consultation...' : 'Book a Consultation'}</span>
         </button>
 
         {status.text && (
           <div
             role="status"
             aria-live="polite"
-            className={`flex items-start gap-2 rounded-xl p-3 text-[13px] ${
+            className={`flex items-start gap-2 rounded-xl p-3 text-[12.5px] ${
               status.type === 'ok'
                 ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
                 : 'bg-red-50 text-red-900 border border-red-200'

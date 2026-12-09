@@ -59,7 +59,7 @@ export default function TherapistCard({ therapist }) {
           to="/contact#request"
           className="flex items-center justify-center py-2 px-3 rounded-lg bg-[#425d7a] text-white text-[12.5px] font-medium no-underline hover:bg-[#354c64] transition"
         >
-          Request Consultation
+          Book a Consultation
         </Link>
       </div>
     </article>

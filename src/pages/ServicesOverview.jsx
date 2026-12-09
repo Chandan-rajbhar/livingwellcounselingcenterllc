@@ -57,7 +57,7 @@ export default function ServicesOverview() {
               to="/contact#request"
               className="inline-flex items-center justify-center gap-2 w-full max-w-[240px] py-2.5 px-5 rounded-full bg-[#134e4a] text-white text-[13.5px] font-medium no-underline hover:bg-[#0f3f3c] transition"
             >
-              <span>Request Consultation</span>
+              <span>Book a Consultation</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

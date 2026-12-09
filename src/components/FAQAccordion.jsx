@@ -67,10 +67,10 @@ export default function FAQAccordion({
           <p className="text-[13px] text-[#526360]">Contact us today.</p>
           <div className="pt-1">
             <Link
-              to="/contact"
+              to="/contact#request"
               className="inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full bg-[#134e4a] text-white text-[13.5px] font-medium no-underline hover:bg-[#0f3f3c] transition"
             >
-              <span>Contact Us</span>
+              <span>Book a Consultation</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
