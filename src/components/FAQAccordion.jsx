@@ -10,7 +10,7 @@ export default function FAQAccordion({
   subtitle = 'Find answers to common questions about our services.',
   showStillHaveQuestions = false
 }) {
-  const [openIndex, setOpenIndex] = useState(0);
+  const [openIndex, setOpenIndex] = useState(-1);
 
   if (!items.length) return null;
 
