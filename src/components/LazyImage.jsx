@@ -7,10 +7,10 @@ export default function LazyImage({ src, alt = '', className = '', aspectClass =
   if (!src || failed) return null;
 
   return (
-    <div className={`relative overflow-hidden bg-[#dfe8f0]/50 ${aspectClass}`}>
+    <div className={`relative overflow-hidden bg-[#eef3f0] ${aspectClass}`}>
       {!loaded && (
         <div
-          className="absolute inset-0 animate-pulse bg-gradient-to-r from-[#dfe8f0]/60 via-[#eef2f6] to-[#dfe8f0]/60"
+          className="skeleton absolute inset-0 w-full h-full rounded-none"
           aria-hidden="true"
         />
       )}

@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default;
+}
 
 :root {
   color-scheme: light;
@@ -54,6 +57,11 @@
 
 .font-script {
   font-family: var(--font-script);
+}
+
+.skeleton {
+  --color-base-300: #e2ebe6;
+  --color-base-100: #f7f6f2;
 }
 
 @keyframes pageEnter {

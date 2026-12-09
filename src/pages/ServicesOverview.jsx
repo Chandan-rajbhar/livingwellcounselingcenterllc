@@ -4,16 +4,17 @@ import { ArrowRight, Monitor, UserCheck, Users } from 'lucide-react';
 import { HOME_IMAGES } from '../data/siteInfo';
 import ServiceCard from '../components/ServiceCard';
 import LotusLogo from '../components/LotusLogo';
+import LazyImage from '../components/LazyImage';
 
 export default function ServicesOverview() {
   return (
     <div className="pb-6">
       {/* Curved Hero Banner */}
       <section className="relative overflow-hidden bg-[#134e4a] text-white">
-        <img
+        <LazyImage
           src={HOME_IMAGES.mindBodyOffice}
           alt="Living Well Counseling Center therapy room"
-          className="w-full h-44 object-cover"
+          aspectClass="w-full h-44"
         />
         <div className="bg-[#134e4a] px-5 pt-4 pb-6 -mt-4 rounded-t-3xl relative">
           <h1 className="font-head text-[26px] leading-tight text-white">Our Services</h1>

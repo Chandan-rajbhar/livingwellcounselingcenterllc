@@ -272,9 +272,8 @@ export default function Profile({ onLogout }) {
               </span>
             </span>
             <ChevronDown
-              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${
-                showHelp ? 'rotate-180' : ''
-              }`}
+              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${showHelp ? 'rotate-180' : ''
+                }`}
             />
           </button>
 

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import PageLayout from './components/PageLayout';
+import PageSkeleton, { getSkeletonVariant } from './components/PageSkeleton';
 import SplashScreen from './pages/SplashScreen';
 import AuthScreen from './pages/AuthScreen';
 import Home from './pages/Home';
@@ -33,6 +34,22 @@ function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const [showSplash, setShowSplash] = useState(true);
+  const [isRouteLoading, setIsRouteLoading] = useState(false);
+
+  useEffect(() => {
+    if (showSplash || !location.pathname || location.hash) {
+      setIsRouteLoading(false);
+      return undefined;
+    }
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setIsRouteLoading(false);
+      return undefined;
+    }
+    setIsRouteLoading(true);
+    const timer = setTimeout(() => setIsRouteLoading(false), 220);
+    return () => clearTimeout(timer);
+  }, [location.pathname, location.hash, showSplash]);
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     try {
       return sessionStorage.getItem('lw_authenticated') === '1';
@@ -74,14 +91,25 @@ function AppShell() {
         <AuthScreen onSuccess={handleAuthSuccess} />
       ) : (
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Routes location={location}>
+          {isRouteLoading ? (
+            <motion.div
+              key={`skeleton-${location.pathname}`}
+              initial={{ opacity: 0.6 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              <PageSkeleton variant={getSkeletonVariant(location.pathname)} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Routes location={location}>
               <Route path="/" element={<Home />} />
               <Route path="/who-we-are" element={<WhoWeAre />} />
               <Route path="/meet-lindsey" element={<MeetLindsey />} />
@@ -113,8 +141,9 @@ function AppShell() {
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </motion.div>
+              </Routes>
+            </motion.div>
+          )}
         </AnimatePresence>
       )}
     </PageLayout>
