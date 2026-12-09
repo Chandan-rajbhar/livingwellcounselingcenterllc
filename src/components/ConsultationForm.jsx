@@ -106,13 +106,14 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
   };
 
   return (
-    <section id={id} className="bg-white rounded-2xl border border-[#134e4a]/10 p-5 shadow-sm">
+    <section id={id} className="bg-white rounded-2xl border border-[#134e4a]/10 p-4 shadow-sm">
       <h2 className="font-head text-[20px] font-semibold text-[#1e2d2b] mb-1">{title}</h2>
-      <p className="text-[13px] text-[#526360] mb-4">
-        Our care coordinator will reach out within one business day.
+      <p className="text-[12.5px] text-[#526360] leading-snug mb-3.5">
+        Fill out the form and our care coordinator will reach out within one business day for a
+        brief 15-minute consultation.
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
+      <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
         {/* Honeypot spam protection */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="cf-botcheck">Leave this field empty</label>
@@ -221,7 +222,7 @@ export default function ConsultationForm({ id = 'request', title = 'Send Us a Me
           className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#134e4a] text-white text-[14px] font-medium hover:bg-[#0f3f3c] active:scale-[0.99] disabled:opacity-60 transition shadow-sm"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          <span>{submitting ? 'Submitting...' : 'Submit Message'}</span>
+          <span>{submitting ? 'Submitting...' : 'Request a Consultation'}</span>
         </button>
 
         {status.text && (
