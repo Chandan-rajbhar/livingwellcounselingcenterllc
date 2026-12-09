@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Bell,
   Calendar,
@@ -8,14 +8,15 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
-  Compass,
   HelpCircle,
   LogOut,
+  Mail,
   Pencil,
+  Phone,
   User,
   Users
 } from 'lucide-react';
-import { BUSINESS_INFO, NAV_GROUPS, THERAPISTS_SUMMARY } from '../data/siteInfo';
+import { BUSINESS_INFO, THERAPISTS_SUMMARY } from '../data/siteInfo';
 
 function getInitials(name) {
   const parts = (name || 'LW').trim().split(/\s+/);
@@ -60,8 +61,7 @@ export default function Profile({ onLogout }) {
   const [draftName, setDraftName] = useState(userName);
   const [draftEmail, setDraftEmail] = useState(userEmail);
   const [savedMsg, setSavedMsg] = useState('');
-  const [showDirectory, setShowDirectory] = useState(false);
-  const [expandedGroup, setExpandedGroup] = useState('Who We Are');
+  const [showHelp, setShowHelp] = useState(false);
 
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
@@ -309,34 +309,9 @@ export default function Profile({ onLogout }) {
 
           <button
             type="button"
-            onClick={() => setShowDirectory((prev) => !prev)}
+            onClick={() => setShowHelp((prev) => !prev)}
             className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
-            aria-expanded={showDirectory}
-          >
-            <span className="flex items-center gap-3.5 min-w-0">
-              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
-                <Compass className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="text-[13px] font-bold text-[#1e2d2b] block">
-                  Explore All Pages
-                </span>
-                <span className="text-[11px] text-[#526360] block truncate">
-                  Conditions, specialties, services & legal
-                </span>
-              </span>
-            </span>
-            <ChevronDown
-              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${
-                showDirectory ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/contact')}
-            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
+            aria-expanded={showHelp}
           >
             <span className="flex items-center gap-3.5 min-w-0">
               <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
@@ -347,57 +322,39 @@ export default function Profile({ onLogout }) {
                   Help & Support
                 </span>
                 <span className="text-[11px] text-[#526360] block truncate">
-                  {BUSINESS_INFO.phone} · {BUSINESS_INFO.hoursShort}
+                  Call or email our care team
                 </span>
               </span>
             </span>
-            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
+            <ChevronDown
+              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${
+                showHelp ? 'rotate-180' : ''
+              }`}
+            />
           </button>
+
+          {showHelp && (
+            <div className="px-4 py-3.5 bg-[#f7f6f2]/80 space-y-2.5">
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={BUSINESS_INFO.phoneHref}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#134e4a] text-white text-[12.5px] font-semibold no-underline hover:bg-[#0f3f3c] transition"
+                >
+                  <Phone className="w-3.5 h-3.5 shrink-0" />
+                  <span>{BUSINESS_INFO.phone}</span>
+                </a>
+                <a
+                  href={BUSINESS_INFO.emailHref}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border border-[#134e4a]/25 bg-white text-[#134e4a] text-[12.5px] font-semibold no-underline hover:bg-[#eef3f0] transition"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <span>Email Us</span>
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Expandable Full Page Directory */}
-      {showDirectory && (
-        <div className="space-y-2">
-          {NAV_GROUPS.map((group) => {
-            const isExpanded = expandedGroup === group.title;
-            return (
-              <div
-                key={group.title}
-                className="border border-[#134e4a]/12 rounded-2xl bg-white overflow-hidden shadow-xs"
-              >
-                <button
-                  type="button"
-                  onClick={() => setExpandedGroup(isExpanded ? '' : group.title)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-left text-[13.5px] font-semibold text-[#1e2d2b]"
-                  aria-expanded={isExpanded}
-                >
-                  <span>{group.title}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-[#526360] transition-transform ${
-                      isExpanded ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {isExpanded && (
-                  <div className="px-2 pb-2 space-y-0.5 border-t border-[#134e4a]/10 pt-1">
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] text-[#526360] hover:text-[#1e2d2b] hover:bg-[#eef3f0] no-underline transition"
-                      >
-                        <span>{item.label}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#134e4a]" />
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
 
       {/* Log Out Button */}
       {onLogout && (
