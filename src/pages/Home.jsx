@@ -3,16 +3,11 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ChevronRight,
-  Clock,
-  Mail,
-  MapPin,
   Phone,
-  Sparkles,
-  Star
+  Sparkles
 } from 'lucide-react';
 import {
   BUSINESS_INFO,
-  CLIENT_REVIEWS,
   HOME_IMAGES,
   SPECIALTIES_SUMMARY,
   THERAPISTS_SUMMARY,
@@ -178,33 +173,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* C. Mind-Body Connection */}
-      <section className="px-4 py-6 bg-[#eef3f0]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
-          The Mind-Body Connection
-        </p>
-        <h2 className="font-head text-[22px] leading-snug text-[#1e2d2b] mb-3">
-          Sometimes, understanding isn’t enough.
-        </h2>
-        <LazyImage
-          src={HOME_IMAGES.mindBodyOffice}
-          alt="Therapy room with a teal sofa, blue tufted chair, and bright window"
-          aspectClass="w-full h-44 rounded-2xl mb-3.5 shadow-sm"
-        />
-        <div className="space-y-2.5 text-[13.5px] leading-relaxed text-[#526360]">
-          <p>
-            You may recognize your patterns, understand your triggers, or know where your feelings
-            come from, yet still struggle with anxiety, overwhelming emotions, or experiences from
-            the past. Even when your mind understands, your body may continue to respond in ways
-            that leave you feeling stuck.
-          </p>
-          <p>
-            Our therapists combine personalized, trauma-informed counseling with specialized
-            mind-body approaches to help you feel more grounded, connected, and confident.
-          </p>
-        </div>
-      </section>
-
       {/* E. Specialized Care */}
       <section className="px-4 py-6">
         <div className="flex items-end justify-between gap-2 mb-3.5">
@@ -349,105 +317,6 @@ export default function Home() {
             <span>Learn About Consultation</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
-      </section>
-
-      {/* I. Client Reviews */}
-      <section className="px-4 py-5 bg-[#eef3f0] mt-4">
-        <div className="flex items-end justify-between gap-2 mb-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-0.5">
-              Client Reviews
-            </p>
-            <h2 className="font-head text-[21px] leading-snug text-[#1e2d2b]">
-              What clients say.
-            </h2>
-          </div>
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=Living+Well+Counseling+Center+Tinton+Falls+NJ"
-            target="_blank"
-            rel="noreferrer"
-            className="text-[12px] font-semibold text-[#134e4a] no-underline hover:underline shrink-0"
-          >
-            Read More →
-          </a>
-        </div>
-
-        <div className="space-y-2.5">
-          {CLIENT_REVIEWS.slice(0, 2).map((rev) => (
-            <article
-              key={rev.reviewer}
-              className="bg-white rounded-xl p-3 border border-[#134e4a]/10 shadow-xs space-y-1.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[12px] font-semibold text-[#1e2d2b]">
-                  {rev.reviewer}{' '}
-                  <span className="font-normal text-[#526360]">· {rev.source}</span>
-                </p>
-                <div className="flex items-center gap-0.5 text-[#a5734f]" aria-label="5 out of 5 stars">
-                  {Array.from({ length: rev.rating }).map((_, i) => (
-                    <Star key={i} className="w-3 h-3 fill-[#a5734f]" />
-                  ))}
-                </div>
-              </div>
-              <p className="text-[12.5px] leading-relaxed text-[#526360] line-clamp-3">
-                {rev.quote}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* J. Location and Contact */}
-      <section className="px-4 py-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#134e4a] mb-1">
-          Location & Hours
-        </p>
-        <h2 className="font-head text-[22px] leading-snug text-[#1e2d2b] mb-3">
-          In-person in Tinton Falls, virtual across NJ
-        </h2>
-
-        <div className="bg-white rounded-2xl border border-[#134e4a]/12 p-4 space-y-3 shadow-sm">
-          <div className="flex items-start gap-2.5 text-[13.5px] text-[#1e2d2b]">
-            <MapPin className="w-4 h-4 text-[#134e4a] shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold">{BUSINESS_INFO.address.full}</p>
-              <p className="text-[12px] text-[#526360] mt-0.5">
-                {BUSINESS_INFO.serviceLocations.join(' · ')}
-              </p>
-            </div>
-          </div>
-
-          <a
-            href={BUSINESS_INFO.phoneHref}
-            className="flex items-center gap-2.5 text-[13.5px] text-[#134e4a] font-medium no-underline"
-          >
-            <Phone className="w-4 h-4 shrink-0" />
-            <span>{BUSINESS_INFO.phone}</span>
-          </a>
-
-          <a
-            href={BUSINESS_INFO.emailHref}
-            className="flex items-center gap-2.5 text-[13.5px] text-[#134e4a] font-medium no-underline break-all"
-          >
-            <Mail className="w-4 h-4 shrink-0" />
-            <span>{BUSINESS_INFO.email}</span>
-          </a>
-
-          <div className="flex items-start gap-2.5 text-[13px] text-[#526360]">
-            <Clock className="w-4 h-4 text-[#134e4a] shrink-0 mt-0.5" />
-            <span>{BUSINESS_INFO.hours}</span>
-          </div>
-
-          <div className="rounded-xl overflow-hidden border border-[#134e4a]/10 h-36">
-            <iframe
-              title="Living Well Counseling Center Map"
-              src={BUSINESS_INFO.address.embedUrl}
-              className="w-full h-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
         </div>
       </section>
 

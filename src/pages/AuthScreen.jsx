@@ -322,8 +322,11 @@ export default function AuthScreen({ onSuccess }) {
                     email: 'livingwell@gmail.com',
                     password: 'Livingwell@123'
                   }));
-                  setError('');
-                  setInfo('Customer demo credentials filled. Tap Login to continue.');
+                  onSuccess({
+                    name: 'Customer',
+                    email: 'livingwell@gmail.com',
+                    remember: true
+                  });
                 }}
                 className="px-5 py-1.5 rounded-full bg-[#0b5856] text-white text-[12px] font-semibold hover:bg-[#084543] active:scale-95 transition shadow-xs cursor-pointer"
               >
