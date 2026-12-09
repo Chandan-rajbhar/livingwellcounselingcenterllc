@@ -1,12 +1,14 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
-  Calendar,
+  Calendar as CalendarIcon,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Loader2
 } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/siteInfo';
+import Calendar from './ui/Calendar';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+\d().\-\s]{7,25}$/;
@@ -67,6 +69,7 @@ export default function ConsultationForm({ id = 'request', title = 'Book a Consu
     botcheck: ''
   });
   const [selectedDate, setSelectedDate] = useState(firstOpenDay);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState('10:30 AM');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '' });
@@ -291,20 +294,45 @@ export default function ConsultationForm({ id = 'request', title = 'Book a Consu
 
         {/* Date Selection */}
         <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <label className="text-[12.5px] font-semibold text-[#1e2d2b] flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#134e4a]" />
+              <CalendarIcon className="w-3.5 h-3.5 text-[#134e4a]" />
               <span>Select Date *</span>
             </label>
-            <input
-              type="date"
-              value={selectedDate}
-              min={upcomingDays[0].iso}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              aria-label="Custom consultation date"
-              className="text-[11.5px] text-[#134e4a] font-medium border border-[#134e4a]/20 rounded-lg px-2 py-1 bg-[#f7f6f2]"
-            />
+            <button
+              type="button"
+              onClick={() => setCalendarOpen((prev) => !prev)}
+              aria-expanded={calendarOpen}
+              className="inline-flex items-center gap-1.5 text-[12px] text-[#134e4a] font-medium border border-[#134e4a]/20 rounded-xl px-2.5 py-1.5 bg-[#f7f6f2] hover:bg-[#eef3f0] transition cursor-pointer"
+            >
+              <CalendarIcon className="w-3.5 h-3.5" />
+              <span>
+                {selectedDate
+                  ? new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric'
+                    })
+                  : 'Pick a date'}
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${
+                  calendarOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
           </div>
+
+          {calendarOpen && (
+            <Calendar
+              selectedIso={selectedDate}
+              minIso={upcomingDays[0].iso}
+              onSelect={(iso) => {
+                setSelectedDate(iso);
+                setCalendarOpen(false);
+              }}
+            />
+          )}
 
           <div className="grid grid-cols-7 gap-1">
             {upcomingDays.map((d) => {
