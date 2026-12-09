@@ -198,29 +198,6 @@ export default function Profile({ onLogout }) {
         <div className="rounded-3xl bg-white border border-[#134e4a]/12 divide-y divide-[#134e4a]/10 overflow-hidden shadow-xs">
           <button
             type="button"
-            onClick={() => navigate('/my-bookings')}
-            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
-          >
-            <span className="flex items-center gap-3.5 min-w-0">
-              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
-                <Calendar className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="text-[13px] font-bold text-[#1e2d2b] block">
-                  My Booked Consultations
-                </span>
-                <span className="text-[11px] text-[#526360] block truncate">
-                  {bookings.length > 0
-                    ? `${bookings.length} booked consultation${bookings.length === 1 ? '' : 's'}`
-                    : 'No consultations booked yet'}
-                </span>
-              </span>
-            </span>
-            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
-          </button>
-
-          <button
-            type="button"
             onClick={() => {
               setDraftName(userName);
               setDraftEmail(userEmail);
@@ -246,25 +223,26 @@ export default function Profile({ onLogout }) {
 
           <button
             type="button"
-            onClick={() => navigate('/team')}
+            onClick={() => navigate('/my-bookings')}
             className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
           >
             <span className="flex items-center gap-3.5 min-w-0">
               <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
-                <Users className="w-4 h-4" />
+                <Calendar className="w-4 h-4" />
               </span>
               <span className="min-w-0">
                 <span className="text-[13px] font-bold text-[#1e2d2b] block">
-                  Our Therapy Team
+                  My Booked Consultations
                 </span>
                 <span className="text-[11px] text-[#526360] block truncate">
-                  {THERAPISTS_SUMMARY.length} licensed therapists in NJ
+                  {bookings.length > 0
+                    ? `${bookings.length} booked consultation${bookings.length === 1 ? '' : 's'}`
+                    : 'No consultations booked yet'}
                 </span>
               </span>
             </span>
             <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
           </button>
-
           <button
             type="button"
             onClick={() => navigate('/contact#request')}
@@ -285,7 +263,6 @@ export default function Profile({ onLogout }) {
             </span>
             <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
           </button>
-
           <button
             type="button"
             onClick={() => navigate('/notifications')}
@@ -307,6 +284,31 @@ export default function Profile({ onLogout }) {
             <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
           </button>
 
+
+          <button
+            type="button"
+            onClick={() => navigate('/team')}
+            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
+          >
+            <span className="flex items-center gap-3.5 min-w-0">
+              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="text-[13px] font-bold text-[#1e2d2b] block">
+                  Our Therapy Team
+                </span>
+                <span className="text-[11px] text-[#526360] block truncate">
+                  {THERAPISTS_SUMMARY.length} licensed therapists in NJ
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
+          </button>
+
+
+
+
           <button
             type="button"
             onClick={() => setShowHelp((prev) => !prev)}
@@ -327,9 +329,8 @@ export default function Profile({ onLogout }) {
               </span>
             </span>
             <ChevronDown
-              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${
-                showHelp ? 'rotate-180' : ''
-              }`}
+              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${showHelp ? 'rotate-180' : ''
+                }`}
             />
           </button>
 
