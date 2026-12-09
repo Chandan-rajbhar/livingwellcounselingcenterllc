@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Bell, ChevronLeft, User } from 'lucide-react';
 
@@ -6,6 +6,27 @@ export default function Header() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const isHome = pathname === '/';
+
+  const [avatarUrl, setAvatarUrl] = useState(() => {
+    try {
+      return sessionStorage.getItem('lw_user_avatar') || '';
+    } catch {
+      return '';
+    }
+  });
+
+  useEffect(() => {
+    const syncAvatar = () => {
+      try {
+        setAvatarUrl(sessionStorage.getItem('lw_user_avatar') || '');
+      } catch {
+        // ignore
+      }
+    };
+    syncAvatar();
+    window.addEventListener('lw-profile-updated', syncAvatar);
+    return () => window.removeEventListener('lw-profile-updated', syncAvatar);
+  }, [pathname]);
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -31,15 +52,23 @@ export default function Header() {
         </span>
       </Link>
 
-      {/* Circular Profile Icon -> opens /profile page */}
+      {/* Circular Profile Icon / Avatar -> opens /profile page */}
       <Link
         to="/profile"
-        className={`flex items-center justify-center w-9 h-9 rounded-full text-[#134e4a] hover:bg-[#cde0dd] active:scale-95 transition no-underline ${
+        className={`flex items-center justify-center w-9 h-9 rounded-full text-[#134e4a] hover:bg-[#cde0dd] active:scale-95 transition no-underline overflow-hidden ${
           pathname === '/profile' ? 'bg-[#b9d4cf] ring-2 ring-[#134e4a]/30' : 'bg-[#dce8e6]'
         }`}
         aria-label="Profile"
       >
-        <User className="w-5 h-5" strokeWidth={1.9} />
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt="Profile"
+            className="w-full h-full object-cover object-top"
+          />
+        ) : (
+          <User className="w-5 h-5" strokeWidth={1.9} />
+        )}
       </Link>
     </div>
   );

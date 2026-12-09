@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Calendar,
@@ -26,16 +26,17 @@ function getInitials(name) {
 
 export default function Profile({ onLogout }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const fileInputRef = useRef(null);
 
-  const [userName, setUserName] = useState(() => {
+  const [userName] = useState(() => {
     try {
       return sessionStorage.getItem('lw_user_name') || 'Living Well Client';
     } catch {
       return 'Living Well Client';
     }
   });
-  const [userEmail, setUserEmail] = useState(() => {
+  const [userEmail] = useState(() => {
     try {
       return sessionStorage.getItem('lw_user_email') || BUSINESS_INFO.email;
     } catch {
@@ -57,10 +58,7 @@ export default function Profile({ onLogout }) {
     }
   });
 
-  const [editing, setEditing] = useState(false);
-  const [draftName, setDraftName] = useState(userName);
-  const [draftEmail, setDraftEmail] = useState(userEmail);
-  const [savedMsg, setSavedMsg] = useState('');
+  const [savedMsg, setSavedMsg] = useState(location.state?.savedMsg || '');
   const [showHelp, setShowHelp] = useState(false);
 
   const handleAvatarChange = (e) => {
@@ -72,28 +70,13 @@ export default function Profile({ onLogout }) {
       setAvatarUrl(result);
       try {
         sessionStorage.setItem('lw_user_avatar', result);
+        window.dispatchEvent(new Event('lw-profile-updated'));
       } catch {
         // ignore storage quota errors
       }
       setSavedMsg('Profile picture updated.');
     };
     reader.readAsDataURL(file);
-  };
-
-  const handleSaveProfile = (e) => {
-    e.preventDefault();
-    const nextName = draftName.trim() || 'Living Well Client';
-    const nextEmail = draftEmail.trim() || BUSINESS_INFO.email;
-    setUserName(nextName);
-    setUserEmail(nextEmail);
-    try {
-      sessionStorage.setItem('lw_user_name', nextName);
-      sessionStorage.setItem('lw_user_email', nextEmail);
-    } catch {
-      // ignore
-    }
-    setEditing(false);
-    setSavedMsg('Personal details saved.');
   };
 
   return (
@@ -146,47 +129,13 @@ export default function Profile({ onLogout }) {
 
           <button
             type="button"
-            onClick={() => {
-              setDraftName(userName);
-              setDraftEmail(userEmail);
-              setEditing((prev) => !prev);
-              setSavedMsg('');
-            }}
+            onClick={() => navigate('/edit-profile')}
             className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#134e4a]/20 hover:bg-[#f7f6f2] active:scale-95 text-[#1e2d2b] text-xs font-semibold shadow-2xs transition-all cursor-pointer"
           >
             <Pencil className="w-3 h-3 text-[#134e4a]" />
-            <span>{editing ? 'Cancel' : 'Edit Profile'}</span>
+            <span>Edit Profile</span>
           </button>
         </div>
-
-        {/* Inline Edit Form */}
-        {editing && (
-          <form
-            onSubmit={handleSaveProfile}
-            className="px-4 pb-4 pt-3 border-t border-[#134e4a]/10 bg-[#f7f6f2]/60 space-y-2.5"
-          >
-            <input
-              type="text"
-              value={draftName}
-              onChange={(e) => setDraftName(e.target.value)}
-              placeholder="Full Name"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#134e4a]/20 bg-white text-xs text-[#1e2d2b] focus:outline-none focus:border-[#134e4a]"
-            />
-            <input
-              type="email"
-              value={draftEmail}
-              onChange={(e) => setDraftEmail(e.target.value)}
-              placeholder="Email Address"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#134e4a]/20 bg-white text-xs text-[#1e2d2b] focus:outline-none focus:border-[#134e4a]"
-            />
-            <button
-              type="submit"
-              className="w-full py-2 rounded-full bg-[#134e4a] text-white text-xs font-semibold hover:bg-[#0f3f3c] transition"
-            >
-              Save Changes
-            </button>
-          </form>
-        )}
       </div>
 
       {/* ACCOUNT Menu Card */}
@@ -196,31 +145,6 @@ export default function Profile({ onLogout }) {
         </span>
 
         <div className="rounded-3xl bg-white border border-[#134e4a]/12 divide-y divide-[#134e4a]/10 overflow-hidden shadow-xs">
-          <button
-            type="button"
-            onClick={() => {
-              setDraftName(userName);
-              setDraftEmail(userEmail);
-              setEditing(true);
-            }}
-            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
-          >
-            <span className="flex items-center gap-3.5 min-w-0">
-              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
-                <User className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="text-[13px] font-bold text-[#1e2d2b] block">
-                  Personal Details
-                </span>
-                <span className="text-[11px] text-[#526360] block truncate">
-                  Name, email & account info
-                </span>
-              </span>
-            </span>
-            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
-          </button>
-
           <button
             type="button"
             onClick={() => navigate('/my-bookings')}
@@ -243,47 +167,27 @@ export default function Profile({ onLogout }) {
             </span>
             <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
           </button>
-          <button
-            type="button"
-            onClick={() => navigate('/contact#request')}
-            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
-          >
-            <span className="flex items-center gap-3.5 min-w-0">
-              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="text-[13px] font-bold text-[#1e2d2b] block">
-                  Book a Consultation
-                </span>
-                <span className="text-[11px] text-[#526360] block truncate">
-                  Select weekday date & time slot
-                </span>
-              </span>
-            </span>
-            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/notifications')}
-            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
-          >
-            <span className="flex items-center gap-3.5 min-w-0">
-              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
-                <Bell className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="text-[13px] font-bold text-[#1e2d2b] block">
-                  Notifications
-                </span>
-                <span className="text-[11px] text-[#526360] block truncate">
-                  Consultation & session updates
-                </span>
-              </span>
-            </span>
-            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
-          </button>
 
+          <button
+            type="button"
+            onClick={() => navigate('/personal-details')}
+            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
+          >
+            <span className="flex items-center gap-3.5 min-w-0">
+              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
+                <User className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="text-[13px] font-bold text-[#1e2d2b] block">
+                  Personal Details
+                </span>
+                <span className="text-[11px] text-[#526360] block truncate">
+                  Name, email, mobile & address
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
+          </button>
 
           <button
             type="button"
@@ -306,8 +210,47 @@ export default function Profile({ onLogout }) {
             <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
           </button>
 
+          <button
+            type="button"
+            onClick={() => navigate('/contact#request')}
+            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
+          >
+            <span className="flex items-center gap-3.5 min-w-0">
+              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
+                <Clock className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="text-[13px] font-bold text-[#1e2d2b] block">
+                  Book a Consultation
+                </span>
+                <span className="text-[11px] text-[#526360] block truncate">
+                  Select weekday date & time slot
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
+          </button>
 
-
+          <button
+            type="button"
+            onClick={() => navigate('/notifications')}
+            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f7f6f2] active:bg-[#eef3f0] transition-colors text-left cursor-pointer"
+          >
+            <span className="flex items-center gap-3.5 min-w-0">
+              <span className="w-10 h-10 rounded-full bg-[#134e4a] text-[#dcebe3] flex items-center justify-center shrink-0">
+                <Bell className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="text-[13px] font-bold text-[#1e2d2b] block">
+                  Notifications
+                </span>
+                <span className="text-[11px] text-[#526360] block truncate">
+                  Consultation & session updates
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-[#526360] shrink-0" />
+          </button>
 
           <button
             type="button"
@@ -329,8 +272,9 @@ export default function Profile({ onLogout }) {
               </span>
             </span>
             <ChevronDown
-              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${showHelp ? 'rotate-180' : ''
-                }`}
+              className={`w-4 h-4 text-[#526360] shrink-0 transition-transform ${
+                showHelp ? 'rotate-180' : ''
+              }`}
             />
           </button>
 

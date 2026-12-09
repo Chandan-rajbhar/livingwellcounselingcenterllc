@@ -26,6 +26,8 @@ import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
 import Payment from './pages/Payment';
 import MyBookings from './pages/MyBookings';
+import EditProfile from './pages/EditProfile';
+import PersonalDetails from './pages/PersonalDetails';
 
 function AppShell() {
   const location = useLocation();
@@ -103,6 +105,8 @@ function AppShell() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/payment" element={<Payment />} />
               <Route path="/my-bookings" element={<MyBookings />} />
+              <Route path="/edit-profile" element={<EditProfile />} />
+              <Route path="/personal-details" element={<PersonalDetails />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/profile" element={<Profile onLogout={handleLogout} />} />
               <Route path="/good-faith-estimate" element={<GoodFaithEstimate />} />
