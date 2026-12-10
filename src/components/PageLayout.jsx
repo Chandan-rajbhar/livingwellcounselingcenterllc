@@ -52,7 +52,7 @@ export default function PageLayout({ children, hideChrome = false }) {
           <main
             ref={scrollRef}
             className={`flex-1 min-h-0 flex flex-col overflow-x-hidden ${
-              pathname === '/contact'
+              pathname === '/' || pathname === '/contact'
                 ? 'overflow-y-auto no-scrollbar'
                 : 'overflow-y-auto mobile-scroll'
             } ${hideChrome || hideBottomNav ? '' : 'pb-6'}`}
